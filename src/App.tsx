@@ -1,330 +1,246 @@
+import { useEffect, useState } from 'react';
 import {
-  backendExperience,
-  frontendExperience,
-  miniProjects,
-  projects,
+  education,
+  experience,
+  navLinks,
+  profile,
+  selectedWork,
+  skills,
 } from './constants';
 import './index.css';
 
 const App = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
   return (
     <div>
-      <nav id='desktop-nav'>
-        <div className='logo'>Dhyan Rai</div>
-        <div>
-          <ul className='nav-links'>
+      <header className={`nav${scrolled ? ' scrolled' : ''}`}>
+        <div className='nav-inner'>
+          <a className='brand' href='#top' onClick={() => setMenuOpen(false)}>
+            {profile.shortName}
+          </a>
+
+          <button
+            className={`menu-toggle${menuOpen ? ' open' : ''}`}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+          </button>
+
+          <ul className={`nav-links${menuOpen ? ' open' : ''}`}>
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
             <li>
-              <a href='#about'>About</a>
-            </li>
-            <li>
-              <a href='#experience'>Experience</a>
-            </li>
-            <li>
-              <a href='#projects'>Projects</a>
+              <a
+                className='nav-cta'
+                href={profile.resume}
+                target='_blank'
+                rel='noreferrer'
+                onClick={() => setMenuOpen(false)}
+              >
+                Resume
+              </a>
             </li>
           </ul>
         </div>
-      </nav>
+      </header>
 
-      <section id='profile'>
-        {/* <div className='section__pic-container' id='proImg'>
-          <img
-            id='profileImage'
-            src='/assets/p-shadow.jpg'
-            alt='Dhyan Rai profile picture Here'
-            style={{}}
-          />
-        </div> */}
-        <div className='section__text' style={{ textAlign: 'center', margin: '0 auto' }}>
-          <p className='section__text__p1'>Hello, I'm</p>
-          <h1 className='title'>Dhyan Rai </h1>
-          <p className='section__text__p2'>FullStack Developer</p>
-          <div className='btn-container'>
-            <button
-              className='btn btn-color-2'
-              onClick={() => window.open('/assets/resume.pdf')}
+      <main>
+        <section className='site hero' id='top'>
+          <p className='eyebrow'>Bangalore</p>
+          <h1 className='hero-name'>{profile.name}</h1>
+          <p className='hero-role'>{profile.title}</p>
+          <p className='hero-copy'>{profile.tagline}</p>
+          <div className='hero-actions'>
+            <a className='btn btn-primary' href='#contact'>
+              Get in touch
+            </a>
+            <a
+              className='btn btn-ghost'
+              href={profile.resume}
+              target='_blank'
+              rel='noreferrer'
             >
               Download CV
-            </button>
-            <button
-              className='btn btn-color-1'
-              onClick={() =>
-                (window.location.href = 'mailto:dhyanraibm@gmail.com')
-              }
-            >
-              Contact
-            </button>
+            </a>
           </div>
-          <div id='socials-container'>
-            <img
-              src='/assets/linkedin.png'
-              alt='My LinkedIn profile'
-              className='icon'
-              onClick={() =>
-                (window.location.href =
-                  'https://www.linkedin.com/in/dhyan-rai-bm/')
-              }
-            />
-            <img
-              src='/assets/github.png'
-              alt='My Github profile'
-              className='icon'
-              onClick={() =>
-                (window.location.href = 'https://github.com/DhyanRaiBM')
-              }
-            />
+          <div className='hero-meta'>
+            <span>
+              <i className='dot' aria-hidden='true' />
+              Currently at FaeBikes
+            </span>
+            <span>Python · Cloud · APIs</span>
           </div>
-        </div>
-      </section>
-      <section id='about'>
-        <p className='section__text__p1'>Get To Know More</p>
-        <h1 className='title'>About Me</h1>
-        <div className='section-container'>
-          <div
-            id='aboutMobile'
-            className='about-details-container'
-            style={{
-              justifyContent: 'start',
-            }}
-          >
-            <div
-              className='about-containers'
-              style={{
-                margin: '32px 0',
-                ...(window.innerWidth < 640 && { alignItems: 'center' }),
-              }}
-            >
-              <div className='details-container'>
-                <img
-                  src='/assets/experience.png'
-                  alt='Experience icon'
-                  className='icon'
-                />
-                <h3>Experience</h3>
-                <p>
-                  1 year of <br />
-                  FullStack Development
-                </p>
-              </div>
-              <div className='details-container'>
-                <img
-                  src='/assets/education.png'
-                  alt='Education icon'
-                  className='icon'
-                />
-                <h3>Education</h3>
-                <p>
-                  Bachelor's in Computer Applications
-                  <br />
-                </p>
-              </div>
-            </div>
-            <div className='text-container'>
-              <p>
-                Hey there! I'm a developer who loves building things and solving
-                problems. Whether it's a new project or just tackling daily
-                challenges, I'm always curious and eager to learn something new.
-                From creating user-friendly interfaces to fine-tuning backend
-                systems, I'm always up for fresh challenges and ready to make a
-                difference.
-              </p>
-            </div>
+        </section>
+
+        <section className='site section' id='about'>
+          <div className='section-head reveal'>
+            <p className='section-kicker'>About</p>
+            <h2 className='section-title'>A bit about me</h2>
           </div>
-          <div
-            id='aboutMobile'
-            className='about-details-container'
-            style={{
-              justifyContent: 'start',
-              margin: '32 0 32',
-              minWidth: '40%',
-            }}
-          >
-            <div className='about-containers'>
-              <div className='details-container'>
-                <img
-                  src='/assets/postship.svg'
-                  alt='Experience icon'
-                  className='icon'
-                />
-                <h3>Presently with </h3>
-                <p>
-                  <b>Postship</b>
-                  <br />
-                  <b>as a Software Developer</b>
-                </p>
-              </div>
-            </div>
-            <div className='text-container'>
-              <p>
-                I'm currently working at Postship as a Software Developer. I
-                specialize in building user-friendly interfaces and designing
-                robust backend systems.
-              </p>
-            </div>
-          </div>
-        </div>
-        <img
-          src='/assets/arrow.png'
-          alt='Arrow icon'
-          className='icon arrow'
-          onClick={() => (window.location.href = './#experience')}
-        />
-      </section>
-      <section id='experience'>
-        <p className='section__text__p1'>Explore My</p>
-        <h1 className='title'>Experience and Skills</h1>
-        <div className='experience-details-container'>
-          <div className='about-containers'>
-            <div className='details-container'>
-              <h2 className='experience-sub-title'>Frontend Development</h2>
-              <div id='exp' className='article-container'>
-                {frontendExperience.map((exp, idx) => (
-                  <article key={idx}>
-                    <img
-                      src={exp.imgSrc}
-                      alt='Experience icon'
-                      className='icon'
-                    />
-                    <div>
-                      <h3>{exp.title}</h3>
-                      <p>{exp.level}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <div className='details-container'>
-              <h2 className='experience-sub-title'>Backend and Tools </h2>
-              <div id='exp' className='article-container'>
-                {backendExperience.map((exp, idx) => (
-                  <article key={idx}>
-                    <img
-                      src={exp.imgSrc}
-                      alt='Experience icon'
-                      className='icon'
-                    />
-                    <div>
-                      <h3>{exp.title}</h3>
-                      <p>{exp.level}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-        <img
-          src='/assets/arrow.png'
-          alt='Arrow icon'
-          className='icon arrow'
-          onClick={() => (window.location.href = './#projects')}
-        />
-      </section>
-      <section id='projects'>
-        <p className='section__text__p1'>Browse My Recent</p>
-        <h1 className='title'>Projects</h1>
-        <div className='experience-details-container'>
-          <div className='project-container'>
-            {projects.map((project) => (
-              <div className='details-container color-container'>
-                <div className='article-container'>
-                  <img
-                    src={project.imgSrc}
-                    alt={project.imgAlt}
-                    className='project-img'
-                  />
+          <div className='about-grid reveal'>
+            <p className='about-copy'>{profile.about}</p>
+            <aside className='about-aside'>
+              {education.map((item) => (
+                <div className='aside-card' key={item.school}>
+                  <h3>{item.degree}</h3>
+                  <p>
+                    {item.school}
+                    <br />
+                    {item.place} · {item.period}
+                  </p>
                 </div>
-                <h2 className='experience-sub-title project-title'>
-                  {project.projectTitle}
-                </h2>
-                <div className='btn-container'>
-                  <button
-                    className='btn btn-color-2'
-                    onClick={() => window.open(project.sourceCodeLink)}
-                  >
-                    Source Code
-                  </button>
-                  {project.liveDemoLink && (
-                    <button
-                      className='btn btn-color-1'
-                      onClick={() => window.open(project.liveDemoLink)}
-                    >
-                      Live Demo
-                    </button>
-                  )}
+              ))}
+            </aside>
+          </div>
+        </section>
+
+        <section className='site section' id='experience'>
+          <div className='section-head reveal'>
+            <p className='section-kicker'>Experience</p>
+            <h2 className='section-title'>Where I worked</h2>
+          </div>
+          <div className='timeline'>
+            {experience.map((job) => (
+              <article className='job reveal' key={`${job.company}-${job.period}`}>
+                <p className='job-period'>{job.period}</p>
+                <div className='job-main'>
+                  <h3>{job.company}</h3>
+                  <p className='job-role'>{job.role}</p>
+                  <p className='job-location'>{job.location}</p>
+                  <ul className='job-points'>
+                    {job.highlights.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className='site section' id='work'>
+          <div className='section-head reveal'>
+            <p className='section-kicker'>Selected work</p>
+            <h2 className='section-title'>Things I’ve built</h2>
+          </div>
+          <div className='work-list'>
+            {selectedWork.map((item) => (
+              <article className='work-item reveal' key={item.title}>
+                <div>
+                  <p className='work-context'>{item.context}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                  <div className='tags'>
+                    {item.tags.map((tag) => (
+                      <span className='tag' key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className='site section' id='skills'>
+          <div className='section-head reveal'>
+            <p className='section-kicker'>Skills</p>
+            <h2 className='section-title'>Toolkit</h2>
+          </div>
+          <div className='skills-grid reveal'>
+            {Object.entries(skills).map(([group, items]) => (
+              <div className='skill-group' key={group}>
+                <h3>{group}</h3>
+                <ul>
+                  {items.map((skill) => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
-        </div>
-        <img
-          src='/assets/arrow.png'
-          alt='Arrow icon'
-          className='icon arrow'
-          onClick={() => (window.location.href = './#contact')}
-        />
-      </section>
-      <section id='projects'>
-        <p className='section__text__p1'>Projects built by me as a learner :</p>
-        <p className='section__text__p1'>
-          Projects may take upto a minute to load, Please wait.
-        </p>
-        {/* <h1 className="title">Projects</h1> */}
-        <div className='experience-details-container'>
-          <div className='sub-project-container'>
-            {miniProjects.map((project) => (
-              <div className='details-container color-container'>
-                <div className='article-container'>
-                  <img
-                    src={project.imgSrc}
-                    alt={project.imgAlt}
-                    className='project-img'
-                  />
-                </div>
-                <h2
-                  style={{ fontSize: '20px' }}
-                  className='experience-sub-title project-title'
-                >
-                  {project.projectTitle}
-                </h2>
-                <div className='btn-container'>
-                  <button
-                    className='btn1 btn-color-2'
-                    onClick={() => window.open(project.sourceCodeLink)}
-                  >
-                    Source Code
-                  </button>
-                  {project.liveDemoLink && (
-                    <button
-                      className='btn btn-color-1'
-                      onClick={() => window.open(project.liveDemoLink)}
-                    >
-                      Live Demo
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+        </section>
+
+        <section className='site section' id='contact'>
+          <div className='contact reveal'>
+            <div>
+              <p className='section-kicker'>Contact</p>
+              <h2 className='contact-title'>Want to talk? Reach out.</h2>
+            </div>
+            <div className='contact-actions'>
+              <a className='btn btn-primary' href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+              <a
+                className='contact-link'
+                href={profile.linkedin}
+                target='_blank'
+                rel='noreferrer'
+              >
+                LinkedIn
+              </a>
+              <a
+                className='contact-link'
+                href={profile.github}
+                target='_blank'
+                rel='noreferrer'
+              >
+                GitHub
+              </a>
+              <a className='contact-link' href={`tel:${profile.phone.replace(/\s/g, '')}`}>
+                {profile.phone}
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
-      <footer className='footer'>
-        <nav>
-          <div className='nav-links-container'>
-            <ul className='nav-links'>
-              <li>
-                <a href='#about'>About</a>
-              </li>
-              <li>
-                <a href='#experience'>Experience</a>
-              </li>
-              <li>
-                <a href='#projects'>Projects</a>
-              </li>
-            </ul>
-          </div>
-        </nav>
-        <p>Copyright &#169; 2024 Dhyan Rai. All Rights Reserved.</p>
+        </section>
+      </main>
+
+      <footer className='site footer'>
+        <p>© {new Date().getFullYear()} {profile.name}</p>
+        <p>Lead Backend Engineer · Bangalore</p>
       </footer>
     </div>
   );
